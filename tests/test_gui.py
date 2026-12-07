@@ -77,6 +77,64 @@ class GUITests(unittest.TestCase):
 
         app.show_login()
         self.assertIsNone(app.user)
+        self.assertIsNone(find_widget(
+            app.body, Label,
+            lambda widget: "CiS093-1" in str(widget.cget("text")),
+        ))
+
+    def test_dark_mode_text_and_primary_button_have_sufficient_contrast(self) -> None:
+        from taxi_booking.gui import TaxiApp
+
+        def luminance(color: str) -> float:
+            channels = [
+                int(color[index:index + 2], 16) / 255
+                for index in (1, 3, 5)
+            ]
+            linear = [
+                channel / 12.92 if channel <= 0.04045
+                else ((channel + 0.055) / 1.055) ** 2.4
+                for channel in channels
+            ]
+            return sum(value * weight for value, weight in zip(
+                linear, (0.2126, 0.7152, 0.0722)
+            ))
+
+        def contrast(foreground: str, background: str) -> float:
+            bright, dark = sorted(
+                (luminance(foreground), luminance(background)), reverse=True
+            )
+            return (bright + 0.05) / (dark + 0.05)
+
+        app = TaxiApp(self.root, self.system)
+        app._toggle_theme()
+        self.assertGreaterEqual(
+            contrast(app.palette["primary"], app.palette["card"]), 4.5
+        )
+        for label in ("ROLE", "USERNAME", "PASSWORD"):
+            widget = find_widget(
+                app.body, Label,
+                lambda candidate: candidate.cget("text") == label,
+            )
+            self.assertIsNotNone(widget)
+            self.assertGreaterEqual(
+                contrast(widget.cget("fg"), widget.cget("bg")), 4.5
+            )
+        style = ttk.Style(self.root)
+        self.assertGreaterEqual(
+            contrast("#FFFFFF", style.lookup("Primary.TButton", "background")),
+            4.5,
+        )
+        for widget_style in ("TEntry", "TCombobox"):
+            self.assertEqual(
+                style.lookup(widget_style, "foreground"), app.palette["text"]
+            )
+            self.assertEqual(
+                style.lookup(widget_style, "fieldbackground"), app.palette["card"]
+            )
+        self.assertEqual(
+            style.lookup("TCombobox", "foreground", ("readonly",)),
+            app.palette["text"],
+        )
 
     def test_customer_can_book_through_gui_form(self) -> None:
         from taxi_booking.gui import TaxiApp

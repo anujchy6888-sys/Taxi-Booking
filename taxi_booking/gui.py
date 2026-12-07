@@ -26,6 +26,7 @@ PALETTES = {
         "muted": "#64748B",
         "border": "#E2E8F0",
         "primary": "#2563EB",
+        "primary_button": "#2563EB",
         "primary_dark": "#1D4ED8",
         "header": "#1E3A8A",
         "header_text": "#E0E7FF",
@@ -46,8 +47,9 @@ PALETTES = {
         "text": "#E2E8F0",
         "muted": "#94A3B8",
         "border": "#334155",
-        "primary": "#3B82F6",
-        "primary_dark": "#60A5FA",
+        "primary": "#60A5FA",
+        "primary_button": "#1D4ED8",
+        "primary_dark": "#1E40AF",
         "header": "#172554",
         "header_text": "#BFDBFE",
         "button_bg": "#334155",
@@ -319,7 +321,7 @@ class TaxiApp:
                         foreground=p["text"], font=(FONT, 12, "bold"))
         style.configure("Muted.TLabel", background=p["card"],
                         foreground=p["muted"], font=(FONT, 9))
-        style.configure("Primary.TButton", background=p["primary"],
+        style.configure("Primary.TButton", background=p["primary_button"],
                         foreground="#FFFFFF", font=(FONT, 10, "bold"),
                         padding=(14, 8), borderwidth=0)
         style.map("Primary.TButton", background=[("active", p["primary_dark"])])
@@ -341,7 +343,13 @@ class TaxiApp:
                         foreground=p["text"], font=(FONT, 10, "bold"),
                         padding=(16, 8))
         style.map("TNotebook.Tab", background=[("selected", p["card"])])
-        style.configure("TEntry", padding=6)
+        style.configure("TEntry", padding=6, foreground=p["text"],
+                        fieldbackground=p["card"])
+        style.configure("TCombobox", foreground=p["text"],
+                        fieldbackground=p["card"], background=p["card"],
+                        arrowcolor=p["text"])
+        style.map("TCombobox", foreground=[("readonly", p["text"])],
+                  fieldbackground=[("readonly", p["card"])])
 
     def _tick_clock(self) -> None:
         self.clock_var.set(datetime.now().strftime("%a %d %b %Y   %H:%M"))
@@ -592,10 +600,6 @@ class TaxiApp:
                        "• No double-booked drivers"):
             tk.Label(brand, text=bullet, font=(FONT, 10), bg=p["header"],
                      fg="#FFFFFF").pack(anchor=tk.W, padx=32, pady=8)
-        tk.Label(brand, text="CiS093-1  ·  Computational Thinking",
-                 font=(FONT, 8), bg=p["header"], fg=p["header_text"]).pack(
-            anchor=tk.W, padx=32, pady=(36, 24))
-
         form = tk.Frame(center, bg=p["card"], padx=34, pady=34)
         form.pack(side=tk.LEFT, fill=tk.BOTH)
         tk.Label(form, text="Sign in", font=(FONT, 20, "bold"),
@@ -605,7 +609,7 @@ class TaxiApp:
             anchor=tk.W, pady=(2, 20))
 
         tk.Label(form, text="ROLE", font=(FONT, 8, "bold"), bg=p["card"],
-                 fg=p["muted"]).pack(anchor=tk.W)
+                 fg=p["text"]).pack(anchor=tk.W)
         role_box = ttk.Combobox(
             form, values=[role.value.title() for role in Role],
             state="readonly", width=30,
@@ -614,12 +618,12 @@ class TaxiApp:
         role_box.pack(fill=tk.X, pady=(4, 14))
 
         tk.Label(form, text="USERNAME", font=(FONT, 8, "bold"), bg=p["card"],
-                 fg=p["muted"]).pack(anchor=tk.W)
+                 fg=p["text"]).pack(anchor=tk.W)
         username = ttk.Entry(form, width=30)
         username.pack(fill=tk.X, pady=(4, 14))
 
         tk.Label(form, text="PASSWORD", font=(FONT, 8, "bold"), bg=p["card"],
-                 fg=p["muted"]).pack(anchor=tk.W)
+                 fg=p["text"]).pack(anchor=tk.W)
         password = ttk.Entry(form, width=30, show="*")
         password.pack(fill=tk.X, pady=(4, 4))
         show_var = tk.BooleanVar(value=False)
