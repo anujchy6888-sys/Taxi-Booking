@@ -8,13 +8,13 @@ from .models import Booking, BookingStatus
 from .services import TaxiSystem
 
 DEMO_USERS = [
-    ("alice", "alice123", "Alice Johnson", "CUSTOMER", "07700 900101",
+    ("alice", "alice123", "Alice Johnson", "CUSTOMER", "7700900101",
      "alice@example.com", "12 High Street, Luton"),
-    ("bob", "bob123", "Bob Smith", "CUSTOMER", "07700 900102",
+    ("bob", "bob123", "Bob Smith", "CUSTOMER", "7700900102",
      "bob@example.com", "8 Station Road, Luton"),
-    ("driver1", "driver123", "Daniel Driver", "DRIVER", "07700 900201",
+    ("driver1", "driver123", "Daniel Driver", "DRIVER", "7700900201",
      "daniel@example.com", ""),
-    ("driver2", "driver123", "Daisy Driver", "DRIVER", "07700 900202",
+    ("driver2", "driver123", "Daisy Driver", "DRIVER", "7700900202",
      "daisy@example.com", ""),
 ]
 

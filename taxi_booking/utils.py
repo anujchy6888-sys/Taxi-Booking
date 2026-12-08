@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import re
 import secrets
 from datetime import date, time
 from typing import Iterable, Sequence
@@ -49,6 +50,28 @@ def valid_password(password: str) -> str:
     if len(password) < 6:
         raise ValidationError("Password must be at least 6 characters long.")
     return password
+
+
+def valid_phone(phone: str, *, required: bool = False) -> str:
+    phone = (phone or "").strip()
+    if not phone:
+        if required:
+            raise ValidationError("Phone number cannot be empty.")
+        return ""
+    if not re.fullmatch(r"[0-9]{10}", phone):
+        raise ValidationError("Phone number must contain exactly 10 digits.")
+    return phone
+
+
+def valid_email(email: str, *, required: bool = False) -> str:
+    email = (email or "").strip()
+    if not email:
+        if required:
+            raise ValidationError("Email address cannot be empty.")
+        return ""
+    if not re.fullmatch(r"[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", email):
+        raise ValidationError("Please enter a valid email address.")
+    return email
 
 
 def parse_date(value: str, label: str = "Date") -> date:

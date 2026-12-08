@@ -32,7 +32,7 @@ class CLITests(unittest.TestCase):
     def test_register_login_book_and_view(self) -> None:
         output = self.run_script(
             [
-                "1", "Test Customer", "5 High Street", "07123456789",
+                "1", "Test Customer", "5 High Street", "7123456789",
                 "customer@test.com", "testcustomer", "password1",
                 "2", "testcustomer", "password1",
                 "1", "Home", "Station", self.tomorrow, "10:00", "60",
@@ -48,7 +48,7 @@ class CLITests(unittest.TestCase):
     def test_admin_assigns_driver_through_menu(self) -> None:
         customer = self.system.auth.register_customer(
             username="customera", password="password1", full_name="A Customer",
-            address="A Road", phone="1", email="a@test.com",
+            address="A Road", phone="7123456701", email="a@test.com",
         )
         driver = self.system.auth.create_driver(
             username="drivera", password="password1", full_name="A Driver"
@@ -74,7 +74,7 @@ class CLITests(unittest.TestCase):
     def test_driver_views_only_assigned_trips_through_menu(self) -> None:
         customer = self.system.auth.register_customer(
             username="customerb", password="password1", full_name="B Customer",
-            address="B Road", phone="2", email="b@test.com",
+            address="B Road", phone="7123456702", email="b@test.com",
         )
         driver = self.system.auth.create_driver(
             username="driverb", password="password1", full_name="B Driver"

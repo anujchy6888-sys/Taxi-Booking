@@ -37,7 +37,7 @@ class TaxiSystemTests(unittest.TestCase):
             password="password1",
             full_name=f"{username.title()} Customer",
             address="1 Test Street",
-            phone="07123456789",
+            phone="7123456789",
             email=f"{username}@example.com",
         )
 
@@ -46,7 +46,7 @@ class TaxiSystemTests(unittest.TestCase):
             username=username,
             password="password1",
             full_name=f"{username.title()} Driver",
-            phone="07987654321",
+            phone="7987654321",
             email=f"{username}@example.com",
         )
 
@@ -94,6 +94,18 @@ class TaxiSystemTests(unittest.TestCase):
         self.make_customer("sameuser")
         with self.assertRaises(ValidationError):
             self.make_driver("sameuser")
+
+    def test_customer_contact_validation(self) -> None:
+        with self.assertRaises(ValidationError):
+            self.system.auth.register_customer(
+                username="badphone", password="password1", full_name="Bad Phone",
+                address="1 Test Street", phone="12345", email="valid@example.com",
+            )
+        with self.assertRaises(ValidationError):
+            self.system.auth.register_customer(
+                username="bademail", password="password1", full_name="Bad Email",
+                address="1 Test Street", phone="7123456789", email="invalid-email",
+            )
 
     def test_password_change(self) -> None:
         customer = self.make_customer()

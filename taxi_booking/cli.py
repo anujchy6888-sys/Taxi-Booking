@@ -6,6 +6,7 @@ be driven by a script in tests.
 
 from __future__ import annotations
 
+import re
 import sys
 from typing import Callable, Sequence, TextIO
 
@@ -50,6 +51,25 @@ class CLI:
                 return int(value)
             except ValueError:
                 self.display("  ! Please enter a whole number.")
+
+    def prompt_phone(self, message: str, default: str | None = None) -> str:
+        while True:
+            value = self.prompt(message, default)
+            if not value:
+                return value
+            if value.isdigit() and len(value) == 10:
+                return value
+            self.display("  ! Phone number must contain exactly 10 digits.")
+
+    def prompt_email(self, message: str, default: str | None = None) -> str:
+        pattern = r"[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"
+        while True:
+            value = self.prompt(message, default)
+            if not value:
+                return value
+            if re.fullmatch(pattern, value):
+                return value
+            self.display("  ! Please enter a valid email address.")
 
     def confirm(self, message: str) -> bool:
         while True:
@@ -148,8 +168,8 @@ class CLI:
             user = self.system.auth.register_customer(
                 full_name=self.prompt("Full name"),
                 address=self.prompt("Address"),
-                phone=self.prompt("Phone number"),
-                email=self.prompt("Email address"),
+                phone=self.prompt_phone("Phone number"),
+                email=self.prompt_email("Email address"),
                 username=self.prompt("Choose a username"),
                 password=self.prompt("Choose a password (min 6 characters)"),
             )
@@ -453,8 +473,8 @@ class CLI:
                 username=self.prompt("Username"),
                 password=self.prompt("Password (min 6 characters)"),
                 full_name=self.prompt("Full name"),
-                phone=self.prompt("Phone number", ""),
-                email=self.prompt("Email address", ""),
+                phone=self.prompt_phone("Phone number", ""),
+                email=self.prompt_email("Email address", ""),
             )
         except TaxiError as exc:
             self.display(f"Error: {exc}")

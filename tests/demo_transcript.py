@@ -54,7 +54,7 @@ def run_demo() -> None:
             step("2. Administrator creates a driver account")
             driver = system.auth.create_driver(
                 username="driver_demo", password="driver123",
-                full_name="Alex Driver", phone="07700 900111",
+                full_name="Alex Driver", phone="7700900111",
             )
             check("Driver account created with DRIVER role", driver.is_driver)
 
@@ -62,7 +62,7 @@ def run_demo() -> None:
             customer = system.auth.register_customer(
                 username="customer_demo", password="customer123",
                 full_name="Sam Customer", address="10 Demo Street",
-                phone="07700 900222", email="sam@example.com",
+                phone="7700900222", email="sam@example.com",
             )
             logged_in = system.auth.authenticate("customer_demo", "customer123")
             check("Customer registered and logged in", logged_in.id == customer.id)

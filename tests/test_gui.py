@@ -46,7 +46,7 @@ class GUITests(unittest.TestCase):
     def _users(self):
         customer = self.system.auth.register_customer(
             username="gui_customer", password="password1", full_name="GUI Customer",
-            address="1 Road", phone="1", email="gui@example.com",
+            address="1 Road", phone="7123456700", email="gui@example.com",
         )
         driver = self.system.auth.create_driver(
             username="gui_driver", password="password1", full_name="GUI Driver"

@@ -32,7 +32,9 @@ from .utils import (
     parse_duration,
     parse_time,
     required_text,
+    valid_email,
     valid_password,
+    valid_phone,
     verify_password,
 )
 
@@ -94,6 +96,8 @@ class AuthService:
         username = _validate_username(username)
         password = valid_password(password)
         full_name = required_text(full_name, "Name")
+        phone = valid_phone(phone, required=role == Role.CUSTOMER)
+        email = valid_email(email, required=role == Role.CUSTOMER)
         if self.repository.get_user_by_username(username):
             raise ValidationError(f"Username '{username}' is already taken.")
         password_hash, salt = hash_password(password)
