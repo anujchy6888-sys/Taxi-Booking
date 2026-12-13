@@ -6,7 +6,6 @@ be driven by a script in tests.
 
 from __future__ import annotations
 
-import re
 import sys
 from typing import Callable, Sequence, TextIO
 
@@ -14,7 +13,7 @@ from .config import DEFAULT_TRIP_DURATION_MINUTES
 from .errors import TaxiError
 from .models import BookingStatus, Role, User
 from .services import TaxiSystem
-from .utils import format_table
+from .utils import format_table, valid_email
 
 
 class CLI:
@@ -62,14 +61,15 @@ class CLI:
             self.display("  ! Phone number must contain exactly 10 digits.")
 
     def prompt_email(self, message: str, default: str | None = None) -> str:
-        pattern = r"[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"
         while True:
             value = self.prompt(message, default)
             if not value:
                 return value
-            if re.fullmatch(pattern, value):
+            try:
+                valid_email(value)
                 return value
-            self.display("  ! Please enter a valid email address.")
+            except TaxiError as exc:
+                self.display(f"  ! {exc}")
 
     def confirm(self, message: str) -> bool:
         while True:

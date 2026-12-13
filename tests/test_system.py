@@ -101,11 +101,28 @@ class TaxiSystemTests(unittest.TestCase):
                 username="badphone", password="password1", full_name="Bad Phone",
                 address="1 Test Street", phone="12345", email="valid@example.com",
             )
-        with self.assertRaises(ValidationError):
-            self.system.auth.register_customer(
-                username="bademail", password="password1", full_name="Bad Email",
-                address="1 Test Street", phone="7123456789", email="invalid-email",
-            )
+        invalid_emails = (
+            "invalid-email",
+            "name@",
+            "@example.com",
+            "name@example",
+            "name@example..com",
+            ".name@example.com",
+            "name.@example.com",
+            "name@-example.com",
+            "name@example-.com",
+        )
+        for index, email in enumerate(invalid_emails):
+            with self.subTest(email=email):
+                with self.assertRaises(ValidationError):
+                    self.system.auth.register_customer(
+                        username=f"bademail{index}",
+                        password="password1",
+                        full_name="Bad Email",
+                        address="1 Test Street",
+                        phone="7123456789",
+                        email=email,
+                    )
 
     def test_password_change(self) -> None:
         customer = self.make_customer()

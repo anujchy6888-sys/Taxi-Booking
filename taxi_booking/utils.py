@@ -69,7 +69,38 @@ def valid_email(email: str, *, required: bool = False) -> str:
         if required:
             raise ValidationError("Email address cannot be empty.")
         return ""
-    if not re.fullmatch(r"[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", email):
+
+    if len(email) > 254 or email.count("@") != 1:
+        raise ValidationError("Please enter a valid email address.")
+
+    local, domain = email.rsplit("@", 1)
+    if (
+        not local
+        or len(local) > 64
+        or local.startswith(".")
+        or local.endswith(".")
+        or ".." in local
+        or not re.fullmatch(r"[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+", local)
+    ):
+        raise ValidationError("Please enter a valid email address.")
+
+    domain = domain.lower()
+    labels = domain.split(".")
+    if (
+        len(labels) < 2
+        or any(
+            not label
+            or len(label) > 63
+            or label.startswith("-")
+            or label.endswith("-")
+            or not re.fullmatch(r"[A-Za-z0-9-]+", label)
+            for label in labels
+        )
+    ):
+        raise ValidationError("Please enter a valid email address.")
+
+    top_level = labels[-1]
+    if len(top_level) < 2 or not re.fullmatch(r"[A-Za-z]{2,63}|xn--[A-Za-z0-9-]+", top_level):
         raise ValidationError("Please enter a valid email address.")
     return email
 

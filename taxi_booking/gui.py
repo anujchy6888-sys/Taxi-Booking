@@ -12,9 +12,10 @@ from tkinter import messagebox, ttk
 from typing import Callable
 
 from .config import DEFAULT_TRIP_DURATION_MINUTES
-from .errors import TaxiError
+from .errors import TaxiError, ValidationError
 from .models import BookingStatus, Role, User
 from .services import TaxiSystem
+from .utils import valid_email
 
 FONT = "Segoe UI"
 
@@ -712,12 +713,37 @@ class TaxiApp:
             entry = ttk.Entry(row, width=26, show="*" if key == "password" else None)
             entry.pack(side=tk.LEFT, fill=tk.X, expand=True)
             entries[key] = entry
+        email_hint = tk.Label(
+            dialog, text="", font=(FONT, 9), bg=p["card"], fg=p["muted"]
+        )
+        email_hint.pack(anchor=tk.W, padx=20)
+
+        def validate_email_live(*_args) -> None:
+            value = entries["email"].get().strip()
+            if not value:
+                email_hint.config(text="Required: enter an email address.", fg=p["danger"])
+                return
+            try:
+                valid_email(value, required=True)
+            except ValidationError as exc:
+                email_hint.config(text=str(exc), fg=p["danger"])
+            else:
+                email_hint.config(text="Valid email address.", fg=p["success"])
+
+        entries["email"].bind("<KeyRelease>", validate_email_live)
         error = tk.Label(dialog, text="", font=(FONT, 9), bg=p["card"],
                          fg=p["danger"])
         error.pack(anchor=tk.W, padx=20, pady=6)
 
         def submit() -> None:
             values = {key: entry.get().strip() for key, entry in entries.items()}
+            try:
+                valid_email(values["email"], required=True)
+            except ValidationError as exc:
+                error.config(text=str(exc))
+                entries["email"].focus_set()
+                validate_email_live()
+                return
             try:
                 self.system.auth.register_customer(**values)  # type: ignore[arg-type]
             except TaxiError as exc:
