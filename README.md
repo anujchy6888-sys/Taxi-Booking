@@ -5,11 +5,6 @@ three roles (customer, driver, administrator), login, booking management, driver
 assignment with overlap prevention, persistent SQLite storage, a required text
 menu, and an optional Tkinter GUI.
 
-> **Academic integrity note:** the brief states that generative AI is *not
-> permitted* except for code debugging. Use this code as a reference/demo, and
-> make sure the report and any submitted code reflect your own understanding and
-> your university's rules.
-
 ## Quick start
 
 No third-party packages are needed — Python 3.10+ standard library only.
